@@ -14,42 +14,17 @@ export class PolicyService {
     private readonly policyRepository: Repository<Policy>,
   ) {}
 
-  private toResponse(policy: Policy): PolicyResponseDto {
-    return {
-      id: policy.id,
-      subjectId: policy.subject.id,
-      action: policy.action,
-      resource: policy.resource,
-    };
-  }
-
   async create(dto: CreatePolicyDto): Promise<PolicyResponseDto> {
-    const policy = this.policyRepository.create({
-      subject: { id: dto.subjectId },
-      action: dto.action,
-      resource: dto.resource,
-    });
-    const saved = await this.policyRepository.save(policy);
-    const withRelation = await this.policyRepository.findOne({
-      where: { id: saved.id },
-      relations: ['subject'],
-    });
-    return this.toResponse(withRelation!);
+    const policy = this.policyRepository.create(dto);
+    return this.policyRepository.save(policy);
   }
 
-  async findAll(): Promise<PolicyResponseDto[]> {
-    const policies = await this.policyRepository.find({
-      relations: ['subject'],
-    });
-    return policies.map((p) => this.toResponse(p));
+  findAll(): Promise<PolicyResponseDto[]> {
+    return this.policyRepository.find();
   }
 
-  async findBySubject(subjectId: number): Promise<PolicyResponseDto[]> {
-    const policies = await this.policyRepository.find({
-      where: { subject: { id: subjectId } },
-      relations: ['subject'],
-    });
-    return policies.map((p) => this.toResponse(p));
+  findBySubject(subjectId: number): Promise<PolicyResponseDto[]> {
+    return this.policyRepository.findBy({ subjectId });
   }
 
   async remove(id: number): Promise<void> {
@@ -67,8 +42,8 @@ export class PolicyService {
   ): Promise<boolean> {
     const count = await this.policyRepository.count({
       where: [
-        { subject: { id: subjectId }, action, resource },
-        { subject: { id: subjectId }, action: Action.Manage, resource },
+        { subjectId, action, resource },
+        { subjectId, action: Action.Manage, resource },
       ],
     });
     return count > 0;

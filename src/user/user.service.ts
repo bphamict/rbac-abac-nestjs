@@ -12,19 +12,12 @@ export class UserService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  private toResponse(user: User): UserDto {
-    const { password: _p, ...rest } = user;
-    return rest;
+  findAll(): Promise<UserDto[]> {
+    return this.userRepository.find();
   }
 
-  async findAll(): Promise<UserDto[]> {
-    const users = await this.userRepository.find();
-    return users.map((u) => this.toResponse(u));
-  }
-
-  async findOne(id: number): Promise<UserDto | null> {
-    const user = await this.userRepository.findOneBy({ id });
-    return user ? this.toResponse(user) : null;
+  findOne(id: number): Promise<UserDto | null> {
+    return this.userRepository.findOne({ where: { id } });
   }
 
   findByUsername(username: string): Promise<User | null> {
@@ -32,8 +25,8 @@ export class UserService {
   }
 
   async create(dto: CreateUserDto): Promise<UserDto> {
-    const user = await this.userRepository.save(dto);
-    return this.toResponse(user);
+    const saved = await this.userRepository.save(dto);
+    return this.findOne(saved.id) as Promise<UserDto>;
   }
 
   async remove(id: number): Promise<void> {

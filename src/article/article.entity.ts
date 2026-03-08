@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -19,7 +20,11 @@ export class Article {
   @Column({ type: 'text' })
   content: string;
 
+  @Column()
+  authorId: number;
+
   @ManyToOne(() => User, { onDelete: 'CASCADE', eager: false })
+  @JoinColumn({ name: 'authorId' })
   author: User;
 
   @CreateDateColumn()
