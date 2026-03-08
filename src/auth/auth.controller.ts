@@ -5,29 +5,30 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  Request,
-  UseGuards,
 } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+import type { AppClsStore, JwtPayload } from '../cls.store';
 import { AuthService } from './auth.service';
-import { AuthGuard } from './auth.guard';
-import { Public } from './public.decorator';
-import { SignInDto } from './dto/sign-in.dto';
-import { AuthResponseDto } from './dto/auth-response.dto';
+import { LoginDto, LoginResponseDto } from './dto/auth.dto';
+import { Auth, Public } from './public.decorator';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly cls: ClsService<AppClsStore>,
+  ) {}
 
   @Public()
   @HttpCode(HttpStatus.OK)
   @Post('login')
-  signIn(@Body() dto: SignInDto): Promise<AuthResponseDto> {
-    return this.authService.signIn(dto.username, dto.password);
+  login(@Body() dto: LoginDto): Promise<LoginResponseDto> {
+    return this.authService.login(dto.username, dto.password);
   }
 
-  @UseGuards(AuthGuard)
+  @Auth()
   @Get('profile')
-  getProfile(@Request() req) {
-    return req.user;
+  getProfile(): JwtPayload {
+    return this.cls.get('user');
   }
 }

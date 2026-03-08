@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Policy } from './policy.entity';
-import { Action } from './action.enum';
-import { Resource } from './resource.enum';
 import { CreatePolicyDto } from './dto/create-policy.dto';
-import { PolicyResponseDto } from './dto/policy-response.dto';
+import { PolicyDto } from './dto/policy.dto';
+import { Policy } from './entities/policy.entity';
+import { Action } from './enums/action.enum';
+import { Resource } from './enums/resource.enum';
 
 @Injectable()
 export class PolicyService {
@@ -14,16 +14,16 @@ export class PolicyService {
     private readonly policyRepository: Repository<Policy>,
   ) {}
 
-  async create(dto: CreatePolicyDto): Promise<PolicyResponseDto> {
+  async create(dto: CreatePolicyDto): Promise<PolicyDto> {
     const policy = this.policyRepository.create(dto);
     return this.policyRepository.save(policy);
   }
 
-  findAll(): Promise<PolicyResponseDto[]> {
+  findAll(): Promise<PolicyDto[]> {
     return this.policyRepository.find();
   }
 
-  findBySubject(subjectId: number): Promise<PolicyResponseDto[]> {
+  findBySubject(subjectId: number): Promise<PolicyDto[]> {
     return this.policyRepository.findBy({ subjectId });
   }
 

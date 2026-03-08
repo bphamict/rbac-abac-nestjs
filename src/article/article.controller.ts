@@ -1,22 +1,19 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Request,
-} from '@nestjs/common';
-import { ArticleService } from './article.service';
-import { CreateArticleDto } from './dto/create-article.dto';
-import { ArticleDto } from './dto/article.dto';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+import { AppClsStore } from '../cls.store';
 import { CheckPolicies } from '../policy/check-policies.decorator';
-import { Action } from '../policy/action.enum';
-import { Resource } from '../policy/resource.enum';
+import { Action } from '../policy/enums/action.enum';
+import { Resource } from '../policy/enums/resource.enum';
+import { ArticleService } from './article.service';
+import { ArticleDto } from './dto/article.dto';
+import { CreateArticleDto } from './dto/create-article.dto';
 
 @Controller('articles')
 export class ArticleController {
-  constructor(private readonly articleService: ArticleService) {}
+  constructor(
+    private readonly articleService: ArticleService,
+    private readonly cls: ClsService<AppClsStore>,
+  ) {}
 
   @CheckPolicies({ action: Action.Read, resource: Resource.Article })
   @Get()
@@ -32,8 +29,9 @@ export class ArticleController {
 
   @CheckPolicies({ action: Action.Create, resource: Resource.Article })
   @Post()
-  create(@Body() dto: CreateArticleDto, @Request() req): Promise<ArticleDto> {
-    return this.articleService.create(dto, req.user.sub);
+  create(@Body() dto: CreateArticleDto): Promise<ArticleDto> {
+    const user = this.cls.get('user');
+    return this.articleService.create(dto, user.sub);
   }
 
   @CheckPolicies({ action: Action.Delete, resource: Resource.Article })

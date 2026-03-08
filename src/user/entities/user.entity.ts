@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Role } from '../role/role.enum';
+import { Role } from '../../role/enums/role.enum';
 
 @Entity()
 export class User {

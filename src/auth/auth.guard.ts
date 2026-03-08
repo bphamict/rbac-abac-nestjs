@@ -4,16 +4,20 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
+import { ClsService } from 'nestjs-cls';
+import { AppClsStore, JwtPayload } from '../cls.store';
 import { IS_PUBLIC_KEY } from './public.decorator';
-import { jwtConstants } from './constants';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
+    private readonly cls: ClsService<AppClsStore>,
+    private readonly config: ConfigService,
     private readonly reflector: Reflector,
   ) {}
 
@@ -26,16 +30,16 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<Request>();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
       throw new UnauthorizedException();
     }
     try {
-      const payload = await this.jwtService.verifyAsync(token, {
-        secret: jwtConstants.secret,
+      const payload = await this.jwtService.verifyAsync<JwtPayload>(token, {
+        secret: this.config.get<string>('JWT_SECRET'),
       });
-      request['user'] = payload;
+      this.cls.set('user', payload);
     } catch {
       throw new UnauthorizedException();
     }

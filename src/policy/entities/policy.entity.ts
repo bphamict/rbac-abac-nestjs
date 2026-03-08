@@ -5,9 +5,9 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { User } from '../user/user.entity';
-import { Action } from './action.enum';
-import { Resource } from './resource.enum';
+import { User } from '../../user/entities/user.entity';
+import { Action } from '../enums/action.enum';
+import { Resource } from '../enums/resource.enum';
 
 @Entity()
 export class Policy {

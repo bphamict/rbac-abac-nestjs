@@ -1,21 +1,14 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { APP_GUARD } from '@nestjs/core';
-import { Policy } from './policy.entity';
-import { PolicyService } from './policy.service';
-import { PolicyController } from './policy.controller';
+import { Policy } from './entities/policy.entity';
 import { PoliciesGuard } from './policies.guard';
-
+import { PolicyController } from './policy.controller';
+import { PolicyService } from './policy.service';
+@Global()
 @Module({
   imports: [TypeOrmModule.forFeature([Policy])],
-  providers: [
-    PolicyService,
-    {
-      provide: APP_GUARD,
-      useClass: PoliciesGuard,
-    },
-  ],
+  providers: [PolicyService, PoliciesGuard],
   controllers: [PolicyController],
-  exports: [PolicyService],
+  exports: [PolicyService, PoliciesGuard],
 })
 export class PolicyModule {}

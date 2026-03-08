@@ -1,4 +1,4 @@
-import { Role } from '../../role/role.enum';
+import { Role } from '../../role/enums/role.enum';
 
 export class UserDto {
   id: number;

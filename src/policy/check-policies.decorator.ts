@@ -1,6 +1,7 @@
-import { SetMetadata } from '@nestjs/common';
-import { Action } from './action.enum';
-import { Resource } from './resource.enum';
+import { applyDecorators, SetMetadata, UseGuards } from '@nestjs/common';
+import { Action } from './enums/action.enum';
+import { Resource } from './enums/resource.enum';
+import { PoliciesGuard } from './policies.guard';
 
 export interface PolicyRequirement {
   action: Action;
@@ -9,4 +10,7 @@ export interface PolicyRequirement {
 
 export const CHECK_POLICIES_KEY = 'check_policies';
 export const CheckPolicies = (...requirements: PolicyRequirement[]) =>
-  SetMetadata(CHECK_POLICIES_KEY, requirements);
+  applyDecorators(
+    SetMetadata(CHECK_POLICIES_KEY, requirements),
+    UseGuards(PoliciesGuard),
+  );

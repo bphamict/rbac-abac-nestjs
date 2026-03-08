@@ -7,11 +7,11 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { PolicyService } from './policy.service';
-import { CreatePolicyDto } from './dto/create-policy.dto';
-import { PolicyResponseDto } from './dto/policy-response.dto';
+import { Role } from '../role/enums/role.enum';
 import { Roles } from '../role/roles.decorator';
-import { Role } from '../role/role.enum';
+import { CreatePolicyDto } from './dto/create-policy.dto';
+import { PolicyDto } from './dto/policy.dto';
+import { PolicyService } from './policy.service';
 
 @Roles(Role.Admin)
 @Controller('policies')
@@ -19,14 +19,12 @@ export class PolicyController {
   constructor(private readonly policyService: PolicyService) {}
 
   @Post()
-  create(@Body() dto: CreatePolicyDto): Promise<PolicyResponseDto> {
+  create(@Body() dto: CreatePolicyDto): Promise<PolicyDto> {
     return this.policyService.create(dto);
   }
 
   @Get()
-  findAll(
-    @Query('subjectId') subjectId?: string,
-  ): Promise<PolicyResponseDto[]> {
+  findAll(@Query('subjectId') subjectId?: string): Promise<PolicyDto[]> {
     if (subjectId) {
       return this.policyService.findBySubject(+subjectId);
     }

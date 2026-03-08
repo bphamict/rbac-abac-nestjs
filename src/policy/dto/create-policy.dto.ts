@@ -1,8 +1,4 @@
-import { Action } from '../action.enum';
-import { Resource } from '../resource.enum';
+import { OmitType } from '@nestjs/mapped-types';
+import { PolicyDto } from './policy.dto';
 
-export class CreatePolicyDto {
-  subjectId: number;
-  action: Action;
-  resource: Resource;
-}
+export class CreatePolicyDto extends OmitType(PolicyDto, ['id'] as const) {}

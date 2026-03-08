@@ -5,6 +5,8 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { ClsService } from 'nestjs-cls';
+import { AppClsStore } from '../cls.store';
 import {
   CHECK_POLICIES_KEY,
   PolicyRequirement,
@@ -16,6 +18,7 @@ export class PoliciesGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly policyService: PolicyService,
+    private readonly cls: ClsService<AppClsStore>,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -27,7 +30,7 @@ export class PoliciesGuard implements CanActivate {
       return true;
     }
 
-    const { user } = context.switchToHttp().getRequest();
+    const user = this.cls.get('user');
 
     for (const requirement of requirements) {
       const allowed = await this.policyService.can(

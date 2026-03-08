@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UserService } from '../user/user.service';
-import { AuthResponseDto } from './dto/auth-response.dto';
+import { LoginResponseDto } from './dto/auth.dto';
 
 @Injectable()
 export class AuthService {
@@ -10,9 +10,9 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async signIn(username: string, pass: string): Promise<AuthResponseDto> {
+  async login(username: string, password: string): Promise<LoginResponseDto> {
     const user = await this.userService.findByUsername(username);
-    if (!user || user.password !== pass) {
+    if (!user || user.password !== password) {
       throw new UnauthorizedException();
     }
     const payload = {
