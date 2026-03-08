@@ -7,10 +7,11 @@ import {
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { Action } from '../enums/action.enum';
+import { Effect } from '../enums/effect.enum';
 import { Resource } from '../enums/resource.enum';
 
 @Entity()
-export class Policy {
+export class Permission {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -26,4 +27,7 @@ export class Policy {
 
   @Column({ type: 'varchar' })
   resource: Resource;
+
+  @Column({ type: 'varchar', default: Effect.Allow })
+  effect: Effect;
 }
