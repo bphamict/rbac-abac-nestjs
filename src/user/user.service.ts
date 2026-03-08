@@ -13,7 +13,7 @@ export class UserService {
   ) {}
 
   private toResponse(user: User): UserResponseDto {
-    const { password: _, ...rest } = user;
+    const { password: _p, ...rest } = user;
     return rest;
   }
 
