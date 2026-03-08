@@ -6,8 +6,14 @@ export class User {
   id: number;
 
   @Column()
-  name: string;
+  fullName: string;
+
+  @Column({ unique: true })
+  username: string;
 
   @Column({ unique: true })
   email: string;
+
+  @Column()
+  password: string;
 }
