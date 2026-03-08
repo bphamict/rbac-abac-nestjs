@@ -1,4 +1,4 @@
-import { OmitType } from '@nestjs/mapped-types';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
 import { UserDto } from './user.dto';
 
 export class CreateUserDto extends OmitType(UserDto, [
@@ -6,5 +6,6 @@ export class CreateUserDto extends OmitType(UserDto, [
   'createdAt',
   'updatedAt',
 ] as const) {
+  @ApiProperty()
   password: string;
 }

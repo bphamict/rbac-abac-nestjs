@@ -1,4 +1,4 @@
-import { OmitType } from '@nestjs/mapped-types';
+import { OmitType } from '@nestjs/swagger';
 import { ArticleDto } from './article.dto';
 
 export class CreateArticleDto extends OmitType(ArticleDto, [
