@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UserResponseDto } from './dto/user-response.dto';
+import { UserDto } from './dto/user.dto';
 
 @Injectable()
 export class UserService {
@@ -12,17 +12,17 @@ export class UserService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  private toResponse(user: User): UserResponseDto {
+  private toResponse(user: User): UserDto {
     const { password: _p, ...rest } = user;
     return rest;
   }
 
-  async findAll(): Promise<UserResponseDto[]> {
+  async findAll(): Promise<UserDto[]> {
     const users = await this.userRepository.find();
     return users.map((u) => this.toResponse(u));
   }
 
-  async findOne(id: number): Promise<UserResponseDto | null> {
+  async findOne(id: number): Promise<UserDto | null> {
     const user = await this.userRepository.findOneBy({ id });
     return user ? this.toResponse(user) : null;
   }
@@ -31,7 +31,7 @@ export class UserService {
     return this.userRepository.findOneBy({ username });
   }
 
-  async create(dto: CreateUserDto): Promise<UserResponseDto> {
+  async create(dto: CreateUserDto): Promise<UserDto> {
     const user = await this.userRepository.save(dto);
     return this.toResponse(user);
   }

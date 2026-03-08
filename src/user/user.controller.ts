@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UserResponseDto } from './dto/user-response.dto';
+import { UserDto } from './dto/user.dto';
 import { Roles } from '../role/roles.decorator';
 import { Role } from '../role/role.enum';
 import { Public } from '../auth/public.decorator';
@@ -12,18 +12,18 @@ export class UserController {
 
   @Roles(Role.Admin)
   @Get()
-  findAll(): Promise<UserResponseDto[]> {
+  findAll(): Promise<UserDto[]> {
     return this.userService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<UserResponseDto | null> {
+  findOne(@Param('id') id: string): Promise<UserDto | null> {
     return this.userService.findOne(+id);
   }
 
   @Public()
   @Post()
-  create(@Body() dto: CreateUserDto): Promise<UserResponseDto> {
+  create(@Body() dto: CreateUserDto): Promise<UserDto> {
     return this.userService.create(dto);
   }
 

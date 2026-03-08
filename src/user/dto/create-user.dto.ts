@@ -1,9 +1,6 @@
-import { Role } from '../../role/role.enum';
+import { OmitType } from '@nestjs/mapped-types';
+import { UserDto } from './user.dto';
 
-export class CreateUserDto {
-  fullName: string;
-  username: string;
-  email: string;
+export class CreateUserDto extends OmitType(UserDto, ['id', 'createdAt', 'updatedAt'] as const) {
   password: string;
-  roles?: Role[];
 }
