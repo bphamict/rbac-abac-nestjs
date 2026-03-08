@@ -6,7 +6,9 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ArticleModule } from './article/article.module';
 import { AuthModule } from './auth/auth.module';
-import { PermissionModule } from './permission/permission.module';
+import { PermissionModule } from './auth/permission/permission.module';
+import { PolicyModule } from './auth/policy/policy.module';
+import { RoleModule } from './auth/role/role.module';
 import { UserModule } from './user/user.module';
 
 @Module({
@@ -29,7 +31,9 @@ import { UserModule } from './user/user.module';
     }),
     UserModule,
     AuthModule,
+    RoleModule,
     PermissionModule,
+    PolicyModule,
     ArticleModule,
   ],
   controllers: [AppController],

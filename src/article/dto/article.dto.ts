@@ -2,7 +2,7 @@ export class ArticleDto {
   id: number;
   title: string;
   content: string;
-  authorId: number;
+  authorId: string;
   createdAt: Date;
   updatedAt: Date;
 }

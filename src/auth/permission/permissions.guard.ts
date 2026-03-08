@@ -6,38 +6,34 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ClsService } from 'nestjs-cls';
-import { AppClsStore } from '../cls.store';
-import { PermissionService } from './permission.service';
+import { AppClsStore } from '../../cls.store';
+import { PermissionAbilityFactory } from './permission-ability.factory';
 import { PERMISSIONS_KEY, Permission } from './permissions.decorator';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly permissionService: PermissionService,
+    private readonly permissionAbilityFactory: PermissionAbilityFactory,
     private readonly cls: ClsService<AppClsStore>,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const requirements = this.reflector.getAllAndOverride<Permission[]>(
+    const permissions = this.reflector.getAllAndOverride<Permission[]>(
       PERMISSIONS_KEY,
       [context.getHandler(), context.getClass()],
     );
-    if (!requirements || requirements.length === 0) {
+    if (!permissions || permissions.length === 0) {
       return true;
     }
 
     const user = this.cls.get('user');
+    const ability = await this.permissionAbilityFactory.build(user.roles);
 
-    for (const requirement of requirements) {
-      const allowed = await this.permissionService.can(
-        user.sub,
-        requirement.action,
-        requirement.resource,
-      );
-      if (!allowed) {
+    for (const permission of permissions) {
+      if (!ability.can(permission.action, permission.resource)) {
         throw new ForbiddenException(
-          `Not allowed to ${requirement.action} ${requirement.resource}`,
+          `Not allowed to ${permission.action} ${permission.resource}`,
         );
       }
     }

@@ -16,12 +16,15 @@ export class UserService {
     return this.userRepository.find();
   }
 
-  findOne(id: number): Promise<UserDto | null> {
+  findOne(id: string): Promise<UserDto | null> {
     return this.userRepository.findOne({ where: { id } });
   }
 
   findByUsername(username: string): Promise<User | null> {
-    return this.userRepository.findOneBy({ username });
+    return this.userRepository.findOne({
+      where: { username },
+      relations: { roles: { permissions: true } },
+    });
   }
 
   async create(dto: CreateUserDto): Promise<UserDto> {
@@ -29,7 +32,7 @@ export class UserService {
     return this.findOne(saved.id) as Promise<UserDto>;
   }
 
-  async remove(id: number): Promise<void> {
+  async remove(id: string): Promise<void> {
     await this.userRepository.delete(id);
   }
 }

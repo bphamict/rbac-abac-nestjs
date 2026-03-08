@@ -1,31 +1,40 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreatePermissionDto } from './dto/create-permission.dto';
 import { PermissionDto } from './dto/permission.dto';
 import { Permission } from './entities/permission.entity';
 import { Action } from './enums/action.enum';
-import { Effect } from './enums/effect.enum';
 import { Resource } from './enums/resource.enum';
+import { PermissionAbilityFactory } from './permission-ability.factory';
 
 @Injectable()
 export class PermissionService {
   constructor(
     @InjectRepository(Permission)
     private readonly permissionRepository: Repository<Permission>,
+    private readonly permissionAbilityFactory: PermissionAbilityFactory,
   ) {}
 
   async create(dto: CreatePermissionDto): Promise<PermissionDto> {
+    const existing = await this.permissionRepository.findOne({
+      where: { action: dto.action, resource: dto.resource },
+    });
+    if (existing) {
+      throw new ConflictException(
+        `Permission '${dto.action} ${dto.resource}' already exists`,
+      );
+    }
     const permission = this.permissionRepository.create(dto);
     return this.permissionRepository.save(permission);
   }
 
   findAll(): Promise<PermissionDto[]> {
     return this.permissionRepository.find();
-  }
-
-  findBySubject(subjectId: number): Promise<PermissionDto[]> {
-    return this.permissionRepository.findBy({ subjectId });
   }
 
   async remove(id: number): Promise<void> {
@@ -39,24 +48,12 @@ export class PermissionService {
   }
 
   async can(
-    subjectId: number,
+    roleNames: string[],
     action: Action,
     resource: Resource,
   ): Promise<boolean> {
-    const denied = await this.permissionRepository.count({
-      where: [
-        { subjectId, action, resource, effect: Effect.Deny },
-        { subjectId, action: Action.Manage, resource, effect: Effect.Deny },
-      ],
-    });
-    if (denied > 0) return false;
-
-    const allowed = await this.permissionRepository.count({
-      where: [
-        { subjectId, action, resource, effect: Effect.Allow },
-        { subjectId, action: Action.Manage, resource, effect: Effect.Allow },
-      ],
-    });
-    return allowed > 0;
+    if (roleNames.length === 0) return false;
+    const ability = await this.permissionAbilityFactory.build(roleNames);
+    return ability.can(action, resource);
   }
 }

@@ -2,15 +2,17 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
+  ManyToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Role } from '../../role/enums/role.enum';
+import { Role } from '../../auth/role/entities/role.entity';
 
 @Entity()
 export class User {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
 
   @Column()
   fullName: string;
@@ -24,7 +26,8 @@ export class User {
   @Column()
   password: string;
 
-  @Column({ type: 'simple-array', default: Role.User })
+  @ManyToMany(() => Role, { eager: true, cascade: true })
+  @JoinTable({ name: 'user_roles' })
   roles: Role[];
 
   @CreateDateColumn()

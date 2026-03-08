@@ -20,8 +20,8 @@ export class Article {
   @Column({ type: 'text' })
   content: string;
 
-  @Column()
-  authorId: number;
+  @Column({ type: 'uuid' })
+  authorId: string;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE', eager: false })
   @JoinColumn({ name: 'authorId' })

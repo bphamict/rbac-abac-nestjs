@@ -1,9 +1,10 @@
 import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
+import { Action } from '../auth/permission/enums/action.enum';
+import { Resource } from '../auth/permission/enums/resource.enum';
+import { Permissions } from '../auth/permission/permissions.decorator';
+import { CheckPolicies } from '../auth/policy/check-policies.decorator';
 import { AppClsStore } from '../cls.store';
-import { Action } from '../permission/enums/action.enum';
-import { Resource } from '../permission/enums/resource.enum';
-import { Permissions } from '../permission/permissions.decorator';
 import { ArticleService } from './article.service';
 import { ArticleDto } from './dto/article.dto';
 import { CreateArticleDto } from './dto/create-article.dto';
@@ -15,7 +16,8 @@ export class ArticleController {
     private readonly cls: ClsService<AppClsStore>,
   ) {}
 
-  @Permissions({ action: Action.Read, resource: Resource.Article })
+  // @Permissions({ action: Action.Read, resource: Resource.Article })
+  @CheckPolicies('read-article')
   @Get()
   findAll(): Promise<ArticleDto[]> {
     return this.articleService.findAll();
@@ -27,7 +29,6 @@ export class ArticleController {
     return this.articleService.findOne(+id);
   }
 
-  @Permissions({ action: Action.Create, resource: Resource.Article })
   @Post()
   create(@Body() dto: CreateArticleDto): Promise<ArticleDto> {
     const user = this.cls.get('user');

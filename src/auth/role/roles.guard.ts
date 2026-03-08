@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ClsService } from 'nestjs-cls';
-import { AppClsStore } from '../cls.store';
+import { AppClsStore } from '../../cls.store';
 import { Role } from './enums/role.enum';
 import { ROLES_KEY } from './roles.decorator';
 

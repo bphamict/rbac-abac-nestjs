@@ -1,10 +1,9 @@
 import { ClsStore } from 'nestjs-cls';
-import { Role } from './role/enums/role.enum';
 
 export interface JwtPayload {
-  sub: number;
+  sub: string;
   username: string;
-  roles: Role[];
+  roles: string[];
 }
 
 export interface AppClsStore extends ClsStore {

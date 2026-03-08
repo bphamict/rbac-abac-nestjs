@@ -15,11 +15,8 @@ export class AuthService {
     if (!user || user.password !== password) {
       throw new UnauthorizedException();
     }
-    const payload = {
-      sub: user.id,
-      username: user.username,
-      roles: user.roles,
-    };
+    const roles = user.roles.map((r) => r.name);
+    const payload = { sub: user.id, username: user.username, roles };
     return {
       access_token: await this.jwtService.signAsync(payload),
     };

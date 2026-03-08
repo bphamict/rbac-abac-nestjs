@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { Role } from '../role/enums/role.enum';
 import { Roles } from '../role/roles.decorator';
 import { CreatePermissionDto } from './dto/create-permission.dto';
@@ -24,10 +16,7 @@ export class PermissionController {
   }
 
   @Get()
-  findAll(@Query('subjectId') subjectId?: string): Promise<PermissionDto[]> {
-    if (subjectId) {
-      return this.permissionService.findBySubject(+subjectId);
-    }
+  findAll(): Promise<PermissionDto[]> {
     return this.permissionService.findAll();
   }
 

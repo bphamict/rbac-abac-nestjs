@@ -15,10 +15,10 @@ import { IS_PUBLIC_KEY } from './public.decorator';
 @Injectable()
 export class AuthGuard implements CanActivate {
   constructor(
-    private readonly jwtService: JwtService,
+    private readonly reflector: Reflector,
     private readonly cls: ClsService<AppClsStore>,
     private readonly config: ConfigService,
-    private readonly reflector: Reflector,
+    private readonly jwtService: JwtService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

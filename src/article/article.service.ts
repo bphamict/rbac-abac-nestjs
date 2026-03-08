@@ -24,7 +24,7 @@ export class ArticleService {
     return article;
   }
 
-  async create(dto: CreateArticleDto, authorId: number): Promise<ArticleDto> {
+  async create(dto: CreateArticleDto, authorId: string): Promise<ArticleDto> {
     const article = this.articleRepository.create({ ...dto, authorId });
     const saved = await this.articleRepository.save(article);
     return this.findOne(saved.id as number);
