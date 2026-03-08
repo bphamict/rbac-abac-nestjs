@@ -20,8 +20,7 @@ export class ArticleController {
     private readonly cls: ClsService<AppClsStore>,
   ) {}
 
-  // @Permissions({ action: Action.Read, resource: Resource.Article })
-  @CheckPolicies('read-article')
+  @Permissions({ action: Action.Read, resource: Resource.Article })
   @Get()
   @ApiResponse({ status: 200, type: ArticleDto, isArray: true })
   @ApiResponse({ status: 403, description: 'Forbidden by policy' })
@@ -29,7 +28,8 @@ export class ArticleController {
     return this.articleService.findAll();
   }
 
-  @Permissions({ action: Action.Read, resource: Resource.Article })
+  // @Permissions({ action: Action.Read, resource: Resource.Article })
+  @CheckPolicies('read-article')
   @Get(':id')
   @ApiResponse({ status: 200, type: ArticleDto })
   @ApiResponse({ status: 403, description: 'Forbidden' })

@@ -1,4 +1,5 @@
 import { ClsStore } from 'nestjs-cls';
+import { PolicyAbility } from './auth/policy/policy-ability.factory';
 
 export interface JwtPayload {
   sub: string;
@@ -8,4 +9,5 @@ export interface JwtPayload {
 
 export interface AppClsStore extends ClsStore {
   user: JwtPayload;
+  ability: PolicyAbility;
 }

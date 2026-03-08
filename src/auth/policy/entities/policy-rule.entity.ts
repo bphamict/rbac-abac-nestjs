@@ -7,7 +7,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Operator } from '../enums/operator.enum';
 import { Policy } from './policy.entity';
 
 @Entity()
@@ -23,13 +22,16 @@ export class PolicyRule {
   policy: Policy;
 
   @Column({ type: 'varchar' })
-  attribute: string;
+  action: string;
 
   @Column({ type: 'varchar' })
-  operator: Operator;
+  subject: string;
 
-  @Column({ type: 'varchar' })
-  value: string;
+  @Column({ type: 'jsonb' })
+  conditions: Record<string, unknown>;
+
+  @Column({ type: 'jsonb', nullable: true })
+  fields: string[] | null;
 
   @CreateDateColumn()
   createdAt: Date;

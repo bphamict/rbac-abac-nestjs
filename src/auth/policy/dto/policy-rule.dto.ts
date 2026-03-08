@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Operator } from '../enums/operator.enum';
 
 export class PolicyRuleDto {
   @ApiProperty()
@@ -9,13 +8,16 @@ export class PolicyRuleDto {
   policyId: number;
 
   @ApiProperty()
-  attribute: string;
-
-  @ApiProperty({ enum: Operator })
-  operator: Operator;
+  action: string;
 
   @ApiProperty()
-  value: string;
+  subject: string;
+
+  @ApiProperty()
+  conditions: Record<string, unknown>;
+
+  @ApiProperty({ type: [String], nullable: true })
+  fields: string[] | null;
 
   @ApiProperty()
   createdAt: Date;

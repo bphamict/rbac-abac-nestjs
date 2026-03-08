@@ -64,16 +64,14 @@ export class PolicyService {
     if (!policy) throw new NotFoundException(`Policy #${policyId} not found`);
 
     const existing = await this.ruleRepository.findOne({
-      where: {
-        policyId,
-        attribute: dto.attribute,
-        operator: dto.operator,
-        value: dto.value,
-      },
+      where: { policyId, action: dto.action, subject: dto.subject },
     });
-    if (existing) {
+    if (
+      existing &&
+      JSON.stringify(existing.conditions) === JSON.stringify(dto.conditions)
+    ) {
       throw new ConflictException(
-        `Rule '${dto.attribute} ${dto.operator} ${dto.value}' already exists on Policy #${policyId}`,
+        `Rule with same action, subject, and conditions already exists on Policy #${policyId}`,
       );
     }
 

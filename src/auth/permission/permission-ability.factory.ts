@@ -10,7 +10,7 @@ import { Role } from '../role/entities/role.entity';
 import { Action } from './enums/action.enum';
 import { Resource } from './enums/resource.enum';
 
-export type AppAbility = MongoAbility<[Action, Resource]>;
+export type PermissionAbility = MongoAbility<[Action, Resource]>;
 
 @Injectable()
 export class PermissionAbilityFactory {
@@ -19,8 +19,10 @@ export class PermissionAbilityFactory {
     private readonly roleRepository: Repository<Role>,
   ) {}
 
-  async build(roleNames: string[]): Promise<AppAbility> {
-    const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility);
+  async build(roleNames: string[]): Promise<PermissionAbility> {
+    const { can, build } = new AbilityBuilder<PermissionAbility>(
+      createMongoAbility,
+    );
 
     if (roleNames.length > 0) {
       const roles = await this.roleRepository.find({

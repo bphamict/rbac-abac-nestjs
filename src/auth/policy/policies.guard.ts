@@ -1,3 +1,4 @@
+import { subject } from '@casl/ability';
 import {
   CanActivate,
   ExecutionContext,
@@ -30,14 +31,23 @@ export class PoliciesGuard implements CanActivate {
     }
 
     const policies = await this.policyService.findByNames(policyNames);
-
-    const user = this.cls.get('user');
     const ability = this.policyAbilityFactory.build(policies);
-    const ctx = this.policyAbilityFactory.wrapContext(user);
+    const userRules = ability.rules.filter((rule) => rule.subject === 'User');
 
-    if (!ability.can('access', ctx)) {
-      throw new ForbiddenException('Insufficient permissions');
+    if (userRules.length > 0) {
+      for (const rule of userRules) {
+        if (
+          !ability.can(
+            rule.action as string,
+            subject('User', this.cls.get('user')),
+          )
+        ) {
+          throw new ForbiddenException('Insufficient permissions');
+        }
+      }
     }
+
+    this.cls.set('ability', ability);
 
     return true;
   }
