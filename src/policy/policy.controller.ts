@@ -24,7 +24,9 @@ export class PolicyController {
   }
 
   @Get()
-  findAll(@Query('subjectId') subjectId?: string): Promise<PolicyResponseDto[]> {
+  findAll(
+    @Query('subjectId') subjectId?: string,
+  ): Promise<PolicyResponseDto[]> {
     if (subjectId) {
       return this.policyService.findBySubject(+subjectId);
     }

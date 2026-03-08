@@ -32,10 +32,7 @@ export class ArticleController {
 
   @CheckPolicies({ action: Action.Create, resource: Resource.Article })
   @Post()
-  create(
-    @Body() dto: CreateArticleDto,
-    @Request() req,
-  ): Promise<ArticleDto> {
+  create(@Body() dto: CreateArticleDto, @Request() req): Promise<ArticleDto> {
     return this.articleService.create(dto, req.user.sub);
   }
 
